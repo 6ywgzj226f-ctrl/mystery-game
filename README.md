@@ -8,6 +8,10 @@
 - 進み具合は自動で保存されます。「メニュー」から最初からやり直せます
 - 見たエンディングは「エンディング一覧」に残ります（各章5種類）
 
+## 章ごとのアドレス
+- 第1章：https://6ywgzj226f-ctrl.github.io/mystery-game/?ch=1
+- 第2章：https://6ywgzj226f-ctrl.github.io/mystery-game/?ch=2
+
 ## ファイルの中身
 | ファイル | 役割 |
 |---|---|

@@ -16,6 +16,10 @@
     localStorage.removeItem('tbm_endings');
   }
 
+  // アドレスの最後に ?ch=2 とあれば、その章を選んだ状態で開く（章ごとの専用アドレス）
+  const urlCh = parseInt(new URLSearchParams(location.search).get('ch'), 10);
+  if (urlCh >= 1 && urlCh <= CHAPTERS.length) settings.ch = urlCh - 1;
+
   let CH = CHAPTERS[Math.min(settings.ch, CHAPTERS.length - 1)];
   let SAVE_KEY, END_KEY;
   function selectChapter(i) {

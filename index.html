@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="田町ベイカー街">
+<title>田町ベイカー街事件簿 番外編</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="bg"></div>
+  <div id="stage"></div>
+
+  <div id="topbar" hidden>
+    <button id="btnNote" type="button">手帳</button>
+    <button id="btnMenu" type="button">メニュー</button>
+  </div>
+
+  <div id="textbox" hidden>
+    <div id="name"></div>
+    <div id="text"></div>
+    <div id="next">▼</div>
+  </div>
+
+  <div id="choices" hidden></div>
+  <div id="toast"></div>
+
+  <div id="modal" hidden>
+    <div class="panel">
+      <div id="modalBody"></div>
+      <button id="modalClose" type="button">閉じる</button>
+    </div>
+  </div>
+
+  <div id="title" class="screen">
+    <div class="title-inner">
+      <p class="series">田町ベイカー街事件簿</p>
+      <p class="extra">番外編</p>
+      <h1 id="chTitle"></h1>
+      <div class="title-buttons">
+        <button id="btnNew" type="button">はじめから</button>
+        <button id="btnContinue" type="button">つづきから</button>
+        <button id="btnEndings" type="button">エンディング一覧</button>
+        <button id="btnSound" type="button">音：ON</button>
+      </div>
+      <p class="hint">画面をタップすると、文章が進みます。<br>音が出ます。音量にご注意ください。</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/logic.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sound.js"></script>
+<script src="scenario/chapter1.js"></script>
+<script src="js/engine.js"></script>
+</body>
+</html>

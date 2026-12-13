@@ -1,0 +1,167 @@
+:root {
+  --gold: #cdb98f;
+  --text: #f1ece2;
+  --dim: #9a9387;
+  --mincho: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0; height: 100%; background: #000; color: var(--text);
+  font-family: var(--mincho);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  user-select: none; -webkit-user-select: none;
+}
+
+#app {
+  position: fixed; inset: 0;
+  max-width: 560px; margin: 0 auto;
+  overflow: hidden; background: #000;
+  touch-action: manipulation; /* ダブルタップでの拡大を防ぐ */
+}
+
+button {
+  font-family: var(--mincho); color: var(--text);
+  background: rgba(0,0,0,.55); border: 1px solid rgba(205,185,143,.55);
+  border-radius: 6px; cursor: pointer;
+}
+button:active { background: rgba(205,185,143,.25); }
+
+/* ---- 背景・人物 ---- */
+#bg { position: absolute; inset: 0; transition: opacity .6s; }
+#bg svg { width: 100%; height: 100%; display: block; }
+
+#stage {
+  position: absolute; left: 0; right: 0;
+  bottom: 31%; height: 52%;
+  display: flex; justify-content: center; align-items: flex-end;
+  pointer-events: none;
+}
+.ch {
+  height: calc(100% * var(--scale, 1));
+  max-height: 100%;
+  aspect-ratio: 120 / 270;
+  margin: 0 -4%;
+  filter: drop-shadow(0 0 1.2px rgba(170,175,210,.55)) brightness(1);
+  transition: opacity .35s, filter .35s, transform .35s;
+  animation: fadein .5s ease;
+}
+.ch svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ch.talk {
+  filter: drop-shadow(0 0 2px rgba(255,214,150,.95)) drop-shadow(0 0 12px rgba(255,190,110,.35));
+  transform: translateY(-1.5%);
+}
+@keyframes fadein { from { opacity: 0; transform: translateY(3%); } }
+
+/* ---- 文章 ---- */
+#textbox {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  min-height: 31%;
+  padding: 14px 20px calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.88) 14%, #000 40%);
+}
+#name {
+  min-height: 1.4em; color: var(--gold);
+  font-size: 15px; letter-spacing: .12em; margin: 6px 0 6px;
+}
+#text {
+  font-size: 19px; line-height: 1.9; letter-spacing: .03em;
+  white-space: pre-wrap; word-break: break-word;
+}
+#next {
+  position: absolute; right: 22px; bottom: calc(14px + env(safe-area-inset-bottom));
+  color: var(--gold); font-size: 13px; opacity: 0;
+  animation: blink 1.2s infinite;
+}
+#next.on { opacity: 1; }
+@keyframes blink { 50% { opacity: .2; } }
+
+/* ---- 上のボタン ---- */
+#topbar {
+  position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 10px;
+  display: flex; gap: 8px; z-index: 5;
+}
+#topbar button { font-size: 14px; padding: 7px 12px; }
+
+/* ---- 選択肢 ---- */
+#choices {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.92) 12%, #000 30%);
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: 72%; overflow-y: auto; z-index: 4;
+}
+#choices .ask { color: var(--gold); font-size: 15px; margin: 8px 2px 2px; letter-spacing: .08em; }
+#choices button {
+  text-align: left; font-size: 17px; line-height: 1.5;
+  padding: 13px 16px; width: 100%;
+}
+
+/* ---- 手がかり入手のお知らせ ---- */
+#toast {
+  position: absolute; left: 50%; top: calc(56px + env(safe-area-inset-top));
+  transform: translate(-50%, -10px);
+  background: rgba(20,16,8,.92); border: 1px solid var(--gold); color: var(--gold);
+  padding: 8px 16px; border-radius: 20px; font-size: 14px;
+  opacity: 0; transition: opacity .4s, transform .4s; pointer-events: none;
+  white-space: nowrap; z-index: 6;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- 手帳・メニューなどの窓 ---- */
+#modal {
+  position: absolute; inset: 0; z-index: 10;
+  background: rgba(0,0,0,.82);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+}
+#modal[hidden] { display: none; }
+.panel {
+  width: 100%; max-height: 100%;
+  background: #0d0b09; border: 1px solid rgba(205,185,143,.5); border-radius: 10px;
+  display: flex; flex-direction: column;
+}
+#modalBody { overflow-y: auto; padding: 18px 18px 8px; -webkit-overflow-scrolling: touch; }
+#modalClose { margin: 8px 18px 16px; padding: 11px; font-size: 16px; }
+.panel h2 { font-size: 19px; color: var(--gold); margin: 0 0 12px; font-weight: normal; letter-spacing: .1em; }
+.panel p.sub { color: var(--dim); font-size: 14px; margin: -4px 0 14px; line-height: 1.6; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.tabs button { flex: 1; padding: 8px; font-size: 15px; }
+.tabs button.on { background: rgba(205,185,143,.25); }
+.item { border-top: 1px solid rgba(205,185,143,.2); padding: 12px 2px; }
+.item .t { font-size: 16px; color: var(--text); margin-bottom: 4px; }
+.item .d { font-size: 14.5px; line-height: 1.75; color: #cfc8bb; }
+.item.locked .t { color: var(--dim); }
+.menu-list { display: flex; flex-direction: column; gap: 10px; }
+.menu-list button { padding: 13px; font-size: 16px; }
+.pick { display: flex; flex-direction: column; gap: 8px; }
+.pick button { text-align: left; padding: 12px 14px; font-size: 15.5px; line-height: 1.5; }
+.pick button small { display: block; color: var(--dim); font-size: 13px; margin-top: 3px; }
+
+/* ---- タイトル・エンド ---- */
+.screen {
+  position: absolute; inset: 0; z-index: 8;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 30%, rgba(40,32,60,.55), #000 70%);
+  padding: 24px;
+}
+.screen[hidden] { display: none; }
+.title-inner { width: 100%; text-align: center; }
+.series { font-size: 15px; letter-spacing: .3em; color: var(--gold); margin: 0; }
+.extra { font-size: 13px; letter-spacing: .4em; color: var(--dim); margin: 8px 0 26px; }
+.title-inner h1 { font-size: 25px; font-weight: normal; line-height: 1.6; letter-spacing: .08em; margin: 0 0 40px; }
+.title-inner h1 small { font-size: 16px; letter-spacing: .3em; color: var(--dim); }
+.title-inner h1 .sub { white-space: nowrap; }
+.title-buttons { display: flex; flex-direction: column; gap: 12px; max-width: 300px; margin: 0 auto; }
+.title-buttons button { padding: 14px; font-size: 17px; letter-spacing: .1em; }
+.title-buttons button:disabled { opacity: .35; }
+.hint { color: var(--dim); font-size: 13px; line-height: 1.8; margin-top: 30px; }
+
+.endcard { text-align: center; }
+.endcard .end { font-size: 14px; letter-spacing: .5em; color: var(--gold); }
+.endcard h2 { font-size: 23px; font-weight: normal; line-height: 1.6; margin: 14px 0 18px; letter-spacing: .06em; }
+.endcard p { color: #cfc8bb; font-size: 15px; line-height: 1.8; }
+.endcard .count { color: var(--dim); font-size: 13px; margin: 18px 0 26px; }

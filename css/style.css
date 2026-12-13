@@ -86,6 +86,16 @@ button:active { background: rgba(205,185,143,.25); }
 }
 #topbar button { font-size: 14px; padding: 7px 12px; }
 
+#clock {
+  position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 12px; z-index: 5;
+  color: var(--gold); font-size: 15px; letter-spacing: .08em;
+  background: rgba(0,0,0,.55); border: 1px solid rgba(205,185,143,.45);
+  border-radius: 6px; padding: 7px 11px;
+}
+#chapters { display: flex; justify-content: center; gap: 8px; margin: 0 0 18px; }
+#chapters button { padding: 6px 14px; font-size: 14px; letter-spacing: .1em; color: var(--dim); }
+#chapters button.on { color: var(--gold); border-color: var(--gold); background: rgba(205,185,143,.15); }
+
 /* ---- 選択肢 ---- */
 #choices {
   position: absolute; left: 0; right: 0; bottom: 0;

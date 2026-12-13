@@ -1,16 +1,51 @@
 // ノベルの進行（文字送り・選択肢・手帳・セーブ・エンディング）
 (() => {
   const $ = (s) => document.querySelector(s);
-  const CH = window.SCENARIOS[0]; // 第2章を足すときは、ここを章選びにする
-  const SAVE_KEY = 'tbm_save_' + CH.id;
-  const END_KEY = 'tbm_endings';
+  const CHAPTERS = window.SCENARIOS;
   const SET_KEY = 'tbm_settings';
 
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-  const settings = Object.assign({ sound: true, fast: false }, load(SET_KEY, {}));
+  const settings = Object.assign({ sound: true, fast: false, ch: 0 }, load(SET_KEY, {}));
   Sound.set(settings.sound);
+
+  // 第1章だけだったころの記録を、章ごとの記録に移す
+  if (localStorage.getItem('tbm_endings') && !localStorage.getItem('tbm_endings_ch1')) {
+    localStorage.setItem('tbm_endings_ch1', localStorage.getItem('tbm_endings'));
+    localStorage.removeItem('tbm_endings');
+  }
+
+  let CH = CHAPTERS[Math.min(settings.ch, CHAPTERS.length - 1)];
+  let SAVE_KEY, END_KEY;
+  function selectChapter(i) {
+    settings.ch = i;
+    store(SET_KEY, settings);
+    CH = CHAPTERS[i];
+    SAVE_KEY = 'tbm_save_' + CH.id;
+    END_KEY = 'tbm_endings_' + CH.id;
+  }
+  selectChapter(CHAPTERS.indexOf(CH));
+
+  // 時計（第2章など、時間制限のある章だけ）
+  const pad = (n) => String(n).padStart(2, '0');
+  function clockInfo() {
+    const c = CH.clock;
+    if (!c) return null;
+    const now = c.start[0] * 60 + c.start[1] + (st.vars[c.var] || 0);
+    const end = c.deadline[0] * 60 + c.deadline[1];
+    return { clock: `${Math.floor(now / 60) - 12}時${pad(now % 60)}分`, left: Math.max(0, end - now) };
+  }
+  function fmt(t) {
+    const ci = clockInfo();
+    return ci ? t.replace(/\{clock\}/g, ci.clock).replace(/\{left\}/g, ci.left) : t;
+  }
+  function updateClock() {
+    const ci = clockInfo();
+    // 時計は「探索が始まってから、店を出るまで」だけ出す
+    $('#clock').hidden = !ci || !!CH.scenes[st.scene]?.hideClock || (CH.clock.flag && !st.flags[CH.clock.flag]);
+    if (ci) $('#clock').textContent = '午後' + ci.clock;
+  }
 
   let st = null;        // 進行状況
   let lines = [];       // 今の場面の行
@@ -60,7 +95,7 @@
     curSpeaker = s || null;
     $('#name').textContent = s ? (CH.people[s]?.name || s) : '';
     highlight(s);
-    fullText = t;
+    fullText = fmt(t);
     const el = $('#text');
     el.textContent = '';
     $('#next').classList.remove('on');
@@ -87,6 +122,7 @@
     const sc = CH.scenes[id];
     if (!sc) { console.error('場面がありません:', id); return; }
     st.scene = id;
+    updateClock();
     if (sc.bg) setBg(sc.bg);
     if (sc.show) setShow(sc.show);
     store(SAVE_KEY, st);
@@ -108,6 +144,7 @@
         Sound.play('clue');
         toast('手帳に記録：' + CH.clues[l.clue].name);
       } else Logic.applyLine(l, st);
+      if (l.set) updateClock();
       if (l.t) { showText(l.s, l.t); return; }
     }
     endOfScene();
@@ -131,13 +168,13 @@
     if (sc.ask) {
       const a = document.createElement('div');
       a.className = 'ask';
-      a.textContent = sc.ask;
+      a.textContent = fmt(sc.ask);
       box.appendChild(a);
     }
     Logic.visibleChoices(sc, st).forEach((c) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = c.t;
+      b.textContent = fmt(c.t) + (c.add && CH.clock && c.add[CH.clock.var] ? `（${c.add[CH.clock.var]}分）` : '');
       b.onclick = (e) => {
         e.stopPropagation();
         Sound.play('choice');
@@ -180,6 +217,7 @@
     $('#textbox').hidden = true;
     $('#choices').hidden = true;
     $('#topbar').hidden = true;
+    $('#clock').hidden = true;
     openModal(
       `<div class="endcard"><div class="end">― END ―</div><h2>${e.title}</h2><p>${e.desc}</p>
        <div class="count">エンディング ${n} / ${total}</div>
@@ -276,10 +314,16 @@
     mode = 'title';
     clearInterval(timer);
     $('#topbar').hidden = true;
+    $('#clock').hidden = true;
     $('#textbox').hidden = true;
     $('#choices').hidden = true;
     $('#stage').innerHTML = '';
-    $('#bg').innerHTML = Art.bg('lounge');
+    $('#bg').innerHTML = Art.bg(CH.titleBg || 'lounge');
+    $('#chapters').innerHTML = CHAPTERS.map((c, i) =>
+      `<button type="button" data-i="${i}" class="${c === CH ? 'on' : ''}">${c.title.split('　')[0]}</button>`).join('');
+    $('#chapters').querySelectorAll('button').forEach((b) => {
+      b.onclick = (e) => { e.stopPropagation(); Sound.init(); selectChapter(+b.dataset.i); toTitle(); };
+    });
     $('#chTitle').innerHTML = CH.title.split('　').map((s, i) => (i ? `<span class="sub">${s}</span>` : `<small>${s}</small>`)).join('<br>');
     $('#btnContinue').disabled = !load(SAVE_KEY, null);
     $('#btnSound').textContent = '音：' + (settings.sound ? 'ON' : 'OFF');

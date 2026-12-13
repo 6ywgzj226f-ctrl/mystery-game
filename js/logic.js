@@ -46,6 +46,7 @@
       if (c.once) st.flags['once:' + c.to] = true;
       if (c.set) [].concat(c.set).forEach((f) => (st.flags[f] = true));
       if (c.inc) st.vars[c.inc] = (st.vars[c.inc] || 0) + 1;
+      if (c.add) for (const k in c.add) st.vars[k] = (st.vars[k] || 0) + c.add[k]; // 例：時間を5分進める
       return c.to;
     },
 

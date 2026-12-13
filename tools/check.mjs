@@ -11,10 +11,14 @@ import vm from 'node:vm';
 const require = createRequire(import.meta.url);
 const Logic = require('../js/logic.js');
 
-const file = process.argv[2] || new URL('../scenario/chapter1.js', import.meta.url).pathname;
+import { readdirSync } from 'node:fs';
+const dir = new URL('../scenario/', import.meta.url).pathname;
+const files = process.argv[2] ? [process.argv[2]] : readdirSync(dir).filter((f) => f.endsWith('.js')).sort().map((f) => dir + f);
 const sandbox = { window: {} };
-vm.runInNewContext(readFileSync(file, 'utf8'), sandbox);
-const CH = sandbox.window.SCENARIOS[0];
+for (const f of files) vm.runInNewContext(readFileSync(f, 'utf8'), sandbox);
+let failed = false;
+for (const CH of sandbox.window.SCENARIOS) {
+console.log(`\n===== ${CH.title} =====`);
 const S = CH.scenes;
 
 const errors = [];
@@ -113,8 +117,9 @@ console.log(`エンディング：${Object.keys(CH.endings).map((e) => `${e}${en
 console.log(`本文の総文字数：${chars}字`);
 [...new Set(warn)].forEach((w) => console.log('注意：' + w));
 if (errors.length) {
-  console.log(`\nNG：${errors.length}件`);
+  console.log(`NG：${errors.length}件`);
   errors.forEach((e) => console.log(' - ' + e));
-  process.exit(1);
+  failed = true;
+} else console.log('OK：行き止まりなし、全エンディング到達可能、表記ルール違反なし');
 }
-console.log('\nOK：行き止まりなし、全エンディング到達可能、表記ルール違反なし');
+process.exit(failed ? 1 : 0);
